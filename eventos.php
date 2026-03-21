@@ -79,10 +79,16 @@ require_once 'includes/sidebar.php';
                     </select>
                 </div>
             </div>
+            <div class="form-group">
+                <label>Fotos (maximo 4)</label>
+                <input type="file" class="form-control" id="evento-fotos" accept="image/*" multiple onchange="previsualizarFotos(this)" style="padding: 6px;">
+                <div id="fotos-preview" style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;"></div>
+                <small class="text-secondary" id="fotos-count">0 / 4 fotos seleccionadas</small>
+            </div>
         </div>
         <div class="modal-footer">
             <button class="btn btn-secondary" onclick="closeModal('modal-evento')">Cancelar</button>
-            <button class="btn btn-primary" onclick="guardarEvento()">Guardar</button>
+            <button class="btn btn-primary" onclick="guardarEvento()" id="btn-guardar-evento">Guardar</button>
         </div>
     </div>
 </div>
@@ -160,9 +166,39 @@ function abrirCrear() {
     document.getElementById('evento-fecha-fin').value = '';
     document.getElementById('evento-tipo').value = 'evento';
     document.getElementById('evento-lugar').value = '';
+    document.getElementById('evento-fotos').value = '';
+    document.getElementById('fotos-preview').innerHTML = '';
+    document.getElementById('fotos-count').textContent = '0 / 4 fotos seleccionadas';
     document.getElementById('modal-evento-titulo').textContent = 'Crear evento';
     cargarLugaresDropdown();
     openModal('modal-evento');
+}
+
+function previsualizarFotos(input) {
+    var preview = document.getElementById('fotos-preview');
+    var countEl = document.getElementById('fotos-count');
+    preview.innerHTML = '';
+
+    var files = Array.from(input.files);
+    if (files.length > 4) {
+        showToast('Maximo 4 fotos permitidas', 'warning');
+        input.value = '';
+        countEl.textContent = '0 / 4 fotos seleccionadas';
+        return;
+    }
+
+    countEl.textContent = files.length + ' / 4 fotos seleccionadas';
+
+    files.forEach(function(file) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var img = document.createElement('div');
+            img.style.cssText = 'width:80px;height:80px;border-radius:6px;overflow:hidden;border:1px solid var(--border);';
+            img.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">';
+            preview.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+    });
 }
 
 async function editarEvento(id) {
@@ -175,6 +211,9 @@ async function editarEvento(id) {
         document.getElementById('evento-fecha-inicio').value = e.fecha_inicio || '';
         document.getElementById('evento-fecha-fin').value = e.fecha_fin || '';
         document.getElementById('evento-tipo').value = e.tipo || 'evento';
+        document.getElementById('evento-fotos').value = '';
+        document.getElementById('fotos-preview').innerHTML = '';
+        document.getElementById('fotos-count').textContent = '0 / 4 fotos seleccionadas';
         document.getElementById('modal-evento-titulo').textContent = 'Editar evento';
         await cargarLugaresDropdown();
         document.getElementById('evento-lugar').value = e.id_lugar || '';
@@ -183,6 +222,10 @@ async function editarEvento(id) {
 }
 
 async function guardarEvento() {
+    var btn = document.getElementById('btn-guardar-evento');
+    btn.disabled = true;
+    btn.textContent = 'Guardando...';
+
     var id = document.getElementById('evento-id').value;
     var data = {
         titulo: document.getElementById('evento-titulo').value,
@@ -193,7 +236,7 @@ async function guardarEvento() {
         id_lugar: document.getElementById('evento-lugar').value || null
     };
 
-    var url, action;
+    var url;
     if (id) {
         data.id = id;
         url = 'inputs/inputs-eventos.php?action=editar';
@@ -203,12 +246,43 @@ async function guardarEvento() {
 
     var result = await apiCall(url, 'POST', data);
     if (result && result.success) {
+        var eventoId = id || result.data?.id;
+
+        // Upload photos if any
+        var fotosInput = document.getElementById('evento-fotos');
+        var files = fotosInput.files;
+        if (files.length > 0 && eventoId) {
+            btn.textContent = 'Subiendo fotos...';
+            for (var i = 0; i < files.length && i < 4; i++) {
+                var base64 = await fileToBase64(files[i]);
+                await apiCall('inputs/inputs-fotos.php?action=subir', 'POST', {
+                    tipo: 'eventos',
+                    id_entidad: eventoId,
+                    imagen: base64,
+                    orden: i
+                });
+            }
+        }
+
         showToast(id ? 'Evento actualizado' : 'Evento creado');
         closeModal('modal-evento');
         cargarEventos();
     } else {
         showToast(result?.error?.mensaje || 'Error al guardar', 'error');
     }
+
+    btn.disabled = false;
+    btn.textContent = 'Guardar';
+}
+
+function fileToBase64(file) {
+    return new Promise(function(resolve) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            resolve(e.target.result);
+        };
+        reader.readAsDataURL(file);
+    });
 }
 
 function eliminarEvento(id) {
