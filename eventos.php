@@ -22,6 +22,7 @@ require_once 'includes/sidebar.php';
                 <tr>
                     <th>Titulo</th>
                     <th>Tipo</th>
+                    <th>Categoria</th>
                     <th>Fecha inicio</th>
                     <th>Fecha fin</th>
                     <th>Acciones</th>
@@ -80,6 +81,12 @@ require_once 'includes/sidebar.php';
                 </div>
             </div>
             <div class="form-group">
+                <label>Categoria</label>
+                <select class="form-control" id="evento-categoria">
+                    <option value="">Sin categoria</option>
+                </select>
+            </div>
+            <div class="form-group">
                 <label>Fotos (maximo 4)</label>
                 <input type="file" class="form-control" id="evento-fotos" accept="image/*" multiple onchange="previsualizarFotos(this)" style="padding: 6px;">
                 <div id="fotos-preview" style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;"></div>
@@ -135,6 +142,7 @@ async function cargarEventos() {
             return '<tr>' +
                 '<td>' + escapeHtml(e.titulo) + '</td>' +
                 '<td><span class="badge ' + tipoBadge + '">' + escapeHtml(e.tipo) + '</span></td>' +
+                '<td>' + escapeHtml(e.categoria_evento_nombre || '-') + '</td>' +
                 '<td>' + (e.fecha_inicio || '-') + '</td>' +
                 '<td>' + (e.fecha_fin || '-') + '</td>' +
                 '<td class="actions">' +
@@ -146,6 +154,16 @@ async function cargarEventos() {
 
     var total = result?.data?.total ?? 0;
     renderPagination('paginacion-eventos', paginaActual, Math.ceil(total / 10), 'cambiarPaginaEventos');
+}
+
+async function cargarCategoriasEventosDropdown() {
+    var result = await apiCall('inputs/inputs-eventos.php?action=listar_categorias');
+    var select = document.getElementById('evento-categoria');
+    select.innerHTML = '<option value="">Sin categoria</option>';
+    var categorias = result?.data ?? [];
+    categorias.forEach(function(c) {
+        select.innerHTML += '<option value="' + c.id + '">' + escapeHtml(c.nombre) + '</option>';
+    });
 }
 
 async function cargarLugaresDropdown() {
@@ -166,11 +184,13 @@ function abrirCrear() {
     document.getElementById('evento-fecha-fin').value = '';
     document.getElementById('evento-tipo').value = 'evento';
     document.getElementById('evento-lugar').value = '';
+    document.getElementById('evento-categoria').value = '';
     document.getElementById('evento-fotos').value = '';
     document.getElementById('fotos-preview').innerHTML = '';
     document.getElementById('fotos-count').textContent = '0 / 4 fotos seleccionadas';
     document.getElementById('modal-evento-titulo').textContent = 'Crear evento';
     cargarLugaresDropdown();
+    cargarCategoriasEventosDropdown();
     openModal('modal-evento');
 }
 
@@ -262,7 +282,9 @@ async function editarEvento(id) {
         document.getElementById('fotos-count').textContent = '0 / 4 fotos seleccionadas';
         document.getElementById('modal-evento-titulo').textContent = 'Editar evento';
         await cargarLugaresDropdown();
+        await cargarCategoriasEventosDropdown();
         document.getElementById('evento-lugar').value = e.id_lugar || '';
+        document.getElementById('evento-categoria').value = e.id_categoria_evento || '';
         // Load existing photos
         await cargarFotosExistentes(e.id);
         openModal('modal-evento');
@@ -281,7 +303,8 @@ async function guardarEvento() {
         fecha_inicio: document.getElementById('evento-fecha-inicio').value,
         fecha_fin: document.getElementById('evento-fecha-fin').value,
         tipo: document.getElementById('evento-tipo').value,
-        id_lugar: document.getElementById('evento-lugar').value || null
+        id_lugar: document.getElementById('evento-lugar').value || null,
+        id_categoria_evento: document.getElementById('evento-categoria').value || null
     };
 
     var url;
