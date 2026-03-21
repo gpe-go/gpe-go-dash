@@ -64,6 +64,10 @@ if (isset($_GET['error'])) {
             <!-- Step 2: Code -->
             <div class="login-step" id="step-code">
                 <p class="text-secondary mb-3" id="code-message">Te enviamos un codigo a tu correo.</p>
+                <div id="dev-code" style="display:none; background: #FEF3C7; color: #92400E; padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 13px;">
+                    <strong>Modo desarrollo</strong><br>
+                    Codigo: <span id="dev-code-value" style="font-size: 24px; font-weight: 700; letter-spacing: 4px;"></span>
+                </div>
                 <div class="form-group">
                     <label for="codigo">Codigo de verificacion</label>
                     <input type="text" id="codigo" class="form-control" placeholder="000000" maxlength="6" style="text-align: center; font-size: 24px; letter-spacing: 8px;">
@@ -96,6 +100,12 @@ if (isset($_GET['error'])) {
 
             if (result && result.success) {
                 userEmail = email;
+                // Show code in dev mode
+                var devCode = result.data?.codigo;
+                if (devCode) {
+                    document.getElementById('dev-code-value').textContent = devCode;
+                    document.getElementById('dev-code').style.display = '';
+                }
                 document.getElementById('step-email').classList.remove('active');
                 document.getElementById('step-code').classList.add('active');
                 document.getElementById('codigo').focus();
