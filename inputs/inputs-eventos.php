@@ -36,7 +36,7 @@ switch ($action) {
 
     case 'crear':
         $data = [];
-        foreach (['titulo', 'descripcion', 'fecha_inicio', 'fecha_fin', 'tipo', 'id_lugar', 'id_categoria_evento'] as $campo) {
+        foreach (['titulo', 'descripcion', 'fecha_inicio', 'fecha_fin', 'tipo', 'id_lugar', 'id_categoria_evento', 'publicado'] as $campo) {
             if (isset($input[$campo])) $data[$campo] = $input[$campo];
         }
         echo json_encode(apiCallConSesion('modulo=eventos&action=crear', 'POST', $data));
@@ -45,7 +45,7 @@ switch ($action) {
     case 'editar':
         $id = $input['id'] ?? '';
         $data = [];
-        foreach (['titulo', 'descripcion', 'fecha_inicio', 'fecha_fin', 'tipo', 'id_lugar', 'id_categoria_evento'] as $campo) {
+        foreach (['titulo', 'descripcion', 'fecha_inicio', 'fecha_fin', 'tipo', 'id_lugar', 'id_categoria_evento', 'publicado'] as $campo) {
             if (isset($input[$campo])) $data[$campo] = $input[$campo];
         }
         echo json_encode(apiCallConSesion("modulo=eventos&action=editar&id=$id", 'PUT', $data));

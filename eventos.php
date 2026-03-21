@@ -25,6 +25,7 @@ require_once 'includes/sidebar.php';
                     <th>Categoria</th>
                     <th>Fecha inicio</th>
                     <th>Fecha fin</th>
+                    <th>Publicado</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
@@ -86,6 +87,10 @@ require_once 'includes/sidebar.php';
                     <option value="">Sin categoria</option>
                 </select>
             </div>
+            <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" id="evento-publicado" value="1" style="width:18px;height:18px;accent-color:var(--primary);cursor:pointer;">
+                <label for="evento-publicado" style="margin-bottom:0;cursor:pointer;">Publicado</label>
+            </div>
             <div class="form-group">
                 <label>Fotos (maximo 4)</label>
                 <input type="file" class="form-control" id="evento-fotos" accept="image/*" multiple onchange="previsualizarFotos(this)" style="padding: 6px;">
@@ -145,6 +150,7 @@ async function cargarEventos() {
                 '<td>' + escapeHtml(e.categoria_evento_nombre || '-') + '</td>' +
                 '<td>' + (e.fecha_inicio || '-') + '</td>' +
                 '<td>' + (e.fecha_fin || '-') + '</td>' +
+                '<td>' + (e.publicado == 1 ? '<span class="badge badge-success">Si</span>' : '<span class="badge badge-secondary">No</span>') + '</td>' +
                 '<td class="actions">' +
                     '<button class="btn btn-secondary btn-sm" onclick="editarEvento(' + e.id + ')">Editar</button>' +
                     '<button class="btn btn-danger btn-sm" onclick="eliminarEvento(' + e.id + ')">Eliminar</button>' +
@@ -185,6 +191,7 @@ function abrirCrear() {
     document.getElementById('evento-tipo').value = 'evento';
     document.getElementById('evento-lugar').value = '';
     document.getElementById('evento-categoria').value = '';
+    document.getElementById('evento-publicado').checked = true;
     document.getElementById('evento-fotos').value = '';
     document.getElementById('fotos-preview').innerHTML = '';
     document.getElementById('fotos-count').textContent = '0 / 4 fotos seleccionadas';
@@ -277,6 +284,7 @@ async function editarEvento(id) {
         document.getElementById('evento-fecha-inicio').value = e.fecha_inicio || '';
         document.getElementById('evento-fecha-fin').value = e.fecha_fin || '';
         document.getElementById('evento-tipo').value = e.tipo || 'evento';
+        document.getElementById('evento-publicado').checked = e.publicado == 1;
         document.getElementById('evento-fotos').value = '';
         document.getElementById('fotos-preview').innerHTML = '';
         document.getElementById('fotos-count').textContent = '0 / 4 fotos seleccionadas';
@@ -304,7 +312,8 @@ async function guardarEvento() {
         fecha_fin: document.getElementById('evento-fecha-fin').value,
         tipo: document.getElementById('evento-tipo').value,
         id_lugar: document.getElementById('evento-lugar').value || null,
-        id_categoria_evento: document.getElementById('evento-categoria').value || null
+        id_categoria_evento: document.getElementById('evento-categoria').value || null,
+        publicado: document.getElementById('evento-publicado').checked ? 1 : 0
     };
 
     var url;
