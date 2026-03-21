@@ -198,7 +198,7 @@ gpe-go-dash/
 - Boton "Agregar contacto"
 - Acciones: Editar | Eliminar
 - Formulario en modal: nombre, descripcion, telefono
-- Nota: Endpoints de API pendientes de crear
+- Endpoints de API ya disponibles
 
 ## Componentes reutilizables
 
@@ -230,16 +230,16 @@ gpe-go-dash/
 | Seccion | Endpoints |
 |---------|-----------|
 | Auth | `solicitar_codigo`, `verificar_codigo`, `perfil` |
-| Lugares | `listar`, `listar_pendientes`, `ver`, `registrar`, `editar`, `aprobar`, `rechazar`, `eliminar` |
+| Lugares | `listar`, `listar_todos`, `listar_pendientes`, `listar_rechazados`, `ver`, `registrar`, `editar`, `aprobar`, `rechazar`, `eliminar` |
 | Eventos | `listar`, `ver`, `crear`, `editar`, `eliminar` |
 | Categorias | `listar`, `ver`, `crear`, `editar`, `eliminar` |
-| Resenas | `listar`, `eliminar` |
+| Resenas | `listar`, `listar_todas`, `eliminar` |
 | Reportes | `listar`, `revisar` |
 | Usuarios | `listar`, `cambiar_rol` |
 | Fotos lugares | `listar`, `subir`, `eliminar` |
 | Fotos eventos | `listar`, `subir`, `eliminar` |
 | Fotos resenas | `listar`, `eliminar` |
-| Emergencias | Pendiente de crear en API |
+| Emergencias | `listar`, `ver`, `crear`, `editar`, `eliminar` |
 
 ## Notas
 
@@ -247,4 +247,4 @@ gpe-go-dash/
 - La API usa borrado logico (enabled = 0), no se eliminan registros
 - JWT expira en 24 horas; si expira durante la sesion, redirigir a login
 - Las fotos se envian como base64 a la API, que las sube a S3
-- Los endpoints de emergencias se agregaran a la API despues; el dashboard se prepara con la UI y los inputs listos
+- Todos los endpoints necesarios ya estan disponibles en la API, incluyendo emergencias y los nuevos de lugares/resenas
