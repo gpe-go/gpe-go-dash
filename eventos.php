@@ -175,29 +175,75 @@ function abrirCrear() {
 }
 
 function previsualizarFotos(input) {
+    // Keep existing photos, add new previews after them
     var preview = document.getElementById('fotos-preview');
     var countEl = document.getElementById('fotos-count');
-    preview.innerHTML = '';
 
+    // Remove only new-photo previews (keep existing)
+    preview.querySelectorAll('.foto-nueva').forEach(function(el) { el.remove(); });
+
+    var existentes = preview.querySelectorAll('.foto-existente').length;
     var files = Array.from(input.files);
-    if (files.length > 4) {
-        showToast('Maximo 4 fotos permitidas', 'warning');
+    var total = existentes + files.length;
+
+    if (total > 4) {
+        showToast('Maximo 4 fotos en total (ya hay ' + existentes + ' existentes)', 'warning');
         input.value = '';
-        countEl.textContent = '0 / 4 fotos seleccionadas';
+        countEl.textContent = existentes + ' existente(s)';
         return;
     }
 
-    countEl.textContent = files.length + ' / 4 fotos seleccionadas';
+    countEl.textContent = existentes + ' existente(s) + ' + files.length + ' nueva(s)';
 
     files.forEach(function(file) {
         var reader = new FileReader();
         reader.onload = function(e) {
-            var img = document.createElement('div');
-            img.style.cssText = 'width:80px;height:80px;border-radius:6px;overflow:hidden;border:1px solid var(--border);';
-            img.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">';
-            preview.appendChild(img);
+            var div = document.createElement('div');
+            div.className = 'foto-nueva';
+            div.style.cssText = 'position:relative;width:80px;height:80px;border-radius:6px;overflow:hidden;border:2px solid var(--success);';
+            div.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;">' +
+                '<span style="position:absolute;bottom:0;left:0;right:0;background:var(--success);color:white;font-size:9px;text-align:center;padding:1px;">Nueva</span>';
+            preview.appendChild(div);
         };
         reader.readAsDataURL(file);
+    });
+}
+
+async function cargarFotosExistentes(eventoId) {
+    var preview = document.getElementById('fotos-preview');
+    var countEl = document.getElementById('fotos-count');
+    preview.innerHTML = '';
+
+    var result = await apiCall('inputs/inputs-fotos.php?action=listar&tipo=eventos&id_entidad=' + eventoId);
+    var fotos = result?.data ?? [];
+
+    if (fotos.length > 0) {
+        countEl.textContent = fotos.length + ' foto(s) existente(s)';
+        fotos.forEach(function(f) {
+            var div = document.createElement('div');
+            div.className = 'foto-existente';
+            div.setAttribute('data-foto-id', f.id);
+            div.style.cssText = 'position:relative;width:80px;height:80px;border-radius:6px;overflow:hidden;border:1px solid var(--border);';
+            div.innerHTML = '<img src="' + escapeHtml(f.url) + '" style="width:100%;height:100%;object-fit:cover;">' +
+                '<button onclick="eliminarFotoExistente(' + f.id + ', this.parentElement)" style="position:absolute;top:2px;right:2px;width:20px;height:20px;background:rgba(239,68,68,0.9);color:white;border:none;border-radius:50%;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;line-height:1;">&times;</button>';
+            preview.appendChild(div);
+        });
+    } else {
+        countEl.textContent = '0 / 4 fotos';
+    }
+}
+
+async function eliminarFotoExistente(fotoId, element) {
+    confirmAction('Eliminar esta foto?', async function() {
+        var result = await apiCall('inputs/inputs-fotos.php?action=eliminar', 'POST', { id: fotoId, tipo: 'eventos' });
+        if (result && result.success) {
+            element.remove();
+            var existentes = document.querySelectorAll('.foto-existente').length;
+            document.getElementById('fotos-count').textContent = existentes + ' foto(s) existente(s)';
+            showToast('Foto eliminada');
+        } else {
+            showToast(result?.error?.mensaje || 'Error al eliminar', 'error');
+        }
     });
 }
 
@@ -217,6 +263,8 @@ async function editarEvento(id) {
         document.getElementById('modal-evento-titulo').textContent = 'Editar evento';
         await cargarLugaresDropdown();
         document.getElementById('evento-lugar').value = e.id_lugar || '';
+        // Load existing photos
+        await cargarFotosExistentes(e.id);
         openModal('modal-evento');
     }
 }
