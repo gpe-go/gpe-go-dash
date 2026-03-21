@@ -22,6 +22,7 @@ switch ($action) {
         if ($busqueda) $endpoint .= '&busqueda=' . urlencode($busqueda);
         $id_categoria_evento = $_GET['id_categoria_evento'] ?? '';
         if ($id_categoria_evento) $endpoint .= "&id_categoria_evento=$id_categoria_evento";
+        $endpoint .= '&incluir_no_publicados=1';
         echo json_encode(apiCallConSesion($endpoint));
         break;
 
