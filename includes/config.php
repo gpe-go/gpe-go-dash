@@ -3,6 +3,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-define('API_BASE_URL', 'http://localhost/gpe_go_api/inputs.php');
+define('API_BASE_URL', 'https://go.guadalupe.gob.mx/api/');
 define('SITE_NAME', 'GuadalupeGO Admin');
 define('ROLES_PERMITIDOS', ['admin', 'moderador']);

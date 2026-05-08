@@ -51,6 +51,27 @@ require_once 'includes/sidebar.php';
     </div>
 </div>
 
+<!-- Modal rechazar -->
+<div class="modal-overlay" id="modal-rechazar">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Rechazar lugar</h2>
+            <button class="modal-close" onclick="closeModal('modal-rechazar')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="rechazar-id">
+            <div class="form-group">
+                <label>Motivo del rechazo <span style="color:var(--danger)">*</span></label>
+                <textarea class="form-control" id="rechazar-motivo" rows="4" placeholder="Explica por que se rechaza este lugar..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('modal-rechazar')">Cancelar</button>
+            <button class="btn btn-danger" onclick="confirmarRechazo()">Rechazar</button>
+        </div>
+    </div>
+</div>
+
 <!-- Modal editar -->
 <div class="modal-overlay" id="modal-editar">
     <div class="modal">
@@ -162,12 +183,35 @@ async function cargarLugares() {
 }
 
 async function accionLugar(id, accion) {
+    if (accion === 'rechazar') {
+        document.getElementById('rechazar-id').value = id;
+        document.getElementById('rechazar-motivo').value = '';
+        openModal('modal-rechazar');
+        return;
+    }
     var result = await apiCall('inputs/inputs-lugares.php?action=' + accion, 'POST', { id: id });
     if (result && result.success) {
-        showToast('Lugar ' + (accion === 'aprobar' ? 'aprobado' : 'rechazado'));
+        showToast('Lugar aprobado');
         cargarLugares();
     } else {
         showToast(result?.error?.mensaje || 'Error', 'error');
+    }
+}
+
+async function confirmarRechazo() {
+    var id = document.getElementById('rechazar-id').value;
+    var motivo = document.getElementById('rechazar-motivo').value.trim();
+    if (!motivo) {
+        showToast('Debes escribir un motivo de rechazo', 'error');
+        return;
+    }
+    var result = await apiCall('inputs/inputs-lugares.php?action=rechazar', 'POST', { id: id, motivo_rechazo: motivo });
+    if (result && result.success) {
+        showToast('Lugar rechazado');
+        closeModal('modal-rechazar');
+        cargarLugares();
+    } else {
+        showToast(result?.error?.mensaje || 'Error al rechazar', 'error');
     }
 }
 
@@ -188,14 +232,36 @@ async function verDetalle(id) {
     if (result && result.success) {
         var l = result.data;
         document.getElementById('detalle-titulo').textContent = l.nombre;
-        document.getElementById('detalle-body').innerHTML =
+        var detalleHtml =
             '<p><strong>Descripcion:</strong> ' + escapeHtml(l.descripcion || 'Sin descripcion') + '</p>' +
             '<p><strong>Direccion:</strong> ' + escapeHtml(l.direccion || '-') + '</p>' +
             '<p><strong>Telefono:</strong> ' + escapeHtml(l.telefono || '-') + '</p>' +
             '<p><strong>Categoria:</strong> ' + escapeHtml(l.categoria_nombre || '-') + '</p>' +
             '<p><strong>Estado:</strong> ' + renderBadgeJs(l.estado) + '</p>';
+        if (l.estado === 'rechazado' && l.motivo_rechazo) {
+            detalleHtml += '<p><strong>Motivo de rechazo:</strong> ' + escapeHtml(l.motivo_rechazo) + '</p>';
+        }
+        detalleHtml += '<div id="detalle-fotos"><p><em>Cargando fotos...</em></p></div>';
+        document.getElementById('detalle-body').innerHTML = detalleHtml;
         openModal('modal-detalle');
+        cargarFotosDetalle(id);
     }
+}
+
+async function cargarFotosDetalle(idLugar) {
+    var container = document.getElementById('detalle-fotos');
+    var result = await apiCall('inputs/inputs-fotos.php?action=listar&tipo=lugares&id_entidad=' + idLugar);
+    var fotos = result?.data ?? [];
+    if (fotos.length === 0) {
+        container.innerHTML = '<p><strong>Fotos:</strong> Sin fotos</p>';
+        return;
+    }
+    container.innerHTML = '<p><strong>Fotos:</strong></p>' +
+        '<div class="detalle-fotos-grid">' +
+        fotos.map(function(f) {
+            return '<img src="' + escapeHtml(f.url) + '" alt="Foto del lugar" class="detalle-foto">';
+        }).join('') +
+        '</div>';
 }
 
 async function editarLugar(id) {

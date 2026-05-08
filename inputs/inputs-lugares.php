@@ -51,7 +51,9 @@ switch ($action) {
 
     case 'rechazar':
         $id = $input['id'] ?? '';
-        echo json_encode(apiCallConSesion("modulo=lugares&action=rechazar&id=$id", 'PUT'));
+        $data = [];
+        if (isset($input['motivo_rechazo'])) $data['motivo_rechazo'] = $input['motivo_rechazo'];
+        echo json_encode(apiCallConSesion("modulo=lugares&action=rechazar&id=$id", 'PUT', $data));
         break;
 
     case 'editar':

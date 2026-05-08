@@ -17,6 +17,7 @@ require_once 'includes/sidebar.php';
                     <th>Nombre</th>
                     <th>Descripcion</th>
                     <th>Telefono</th>
+                    <th>Tipo</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
@@ -49,6 +50,13 @@ require_once 'includes/sidebar.php';
                 <label>Telefono *</label>
                 <input type="tel" class="form-control" id="em-telefono" placeholder="Ej: 8112345678">
             </div>
+            <div class="form-group">
+                <label>Tipo *</label>
+                <select class="form-control" id="em-tipo">
+                    <option value="emergencia">Emergencia</option>
+                    <option value="institucional">Institucional</option>
+                </select>
+            </div>
         </div>
         <div class="modal-footer">
             <button class="btn btn-secondary" onclick="closeModal('modal-emergencia')">Cancelar</button>
@@ -76,10 +84,13 @@ async function cargarEmergencias() {
         empty.style.display = 'none';
         tbody.parentElement.style.display = '';
         tbody.innerHTML = contactos.map(function(c) {
+            var tipoLabel = c.tipo === 'institucional' ? 'Institucional' : 'Emergencia';
+            var tipoClass = c.tipo === 'institucional' ? 'badge-info' : 'badge-warning';
             return '<tr>' +
                 '<td>' + escapeHtml(c.nombre) + '</td>' +
                 '<td>' + escapeHtml(c.descripcion || '-') + '</td>' +
                 '<td>' + escapeHtml(c.telefono) + '</td>' +
+                '<td><span class="badge ' + tipoClass + '">' + tipoLabel + '</span></td>' +
                 '<td class="actions">' +
                     '<button class="btn btn-secondary btn-sm" onclick="editarEmergencia(' + c.id + ')">Editar</button>' +
                     '<button class="btn btn-danger btn-sm" onclick="eliminarEmergencia(' + c.id + ')">Eliminar</button>' +
@@ -93,6 +104,7 @@ function abrirCrear() {
     document.getElementById('em-nombre').value = '';
     document.getElementById('em-descripcion').value = '';
     document.getElementById('em-telefono').value = '';
+    document.getElementById('em-tipo').value = 'emergencia';
     document.getElementById('modal-em-titulo').textContent = 'Agregar contacto';
     openModal('modal-emergencia');
 }
@@ -105,6 +117,7 @@ async function editarEmergencia(id) {
         document.getElementById('em-nombre').value = c.nombre || '';
         document.getElementById('em-descripcion').value = c.descripcion || '';
         document.getElementById('em-telefono').value = c.telefono || '';
+        document.getElementById('em-tipo').value = c.tipo || 'emergencia';
         document.getElementById('modal-em-titulo').textContent = 'Editar contacto';
         openModal('modal-emergencia');
     }
@@ -115,7 +128,8 @@ async function guardarEmergencia() {
     var data = {
         nombre: document.getElementById('em-nombre').value,
         descripcion: document.getElementById('em-descripcion').value,
-        telefono: document.getElementById('em-telefono').value
+        telefono: document.getElementById('em-telefono').value,
+        tipo: document.getElementById('em-tipo').value
     };
 
     var url;

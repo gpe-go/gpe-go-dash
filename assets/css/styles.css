@@ -949,3 +949,25 @@ select.form-control {
         padding: 8px 10px;
     }
 }
+
+/* Fotos en modal detalle */
+.detalle-fotos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.detalle-foto {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.detalle-foto:hover {
+    transform: scale(1.05);
+}

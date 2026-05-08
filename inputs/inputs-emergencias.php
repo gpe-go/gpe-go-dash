@@ -24,7 +24,8 @@ switch ($action) {
         $data = [
             'nombre' => $input['nombre'] ?? '',
             'descripcion' => $input['descripcion'] ?? '',
-            'telefono' => $input['telefono'] ?? ''
+            'telefono' => $input['telefono'] ?? '',
+            'tipo' => $input['tipo'] ?? 'emergencia'
         ];
         echo json_encode(apiCallConSesion('modulo=emergencias&action=crear', 'POST', $data));
         break;
@@ -32,7 +33,7 @@ switch ($action) {
     case 'editar':
         $id = $input['id'] ?? '';
         $data = [];
-        foreach (['nombre', 'descripcion', 'telefono'] as $campo) {
+        foreach (['nombre', 'descripcion', 'telefono', 'tipo'] as $campo) {
             if (isset($input[$campo])) $data[$campo] = $input[$campo];
         }
         echo json_encode(apiCallConSesion("modulo=emergencias&action=editar&id=$id", 'PUT', $data));
