@@ -20,14 +20,10 @@ switch ($action) {
         $endpoint = "modulo=eventos&action=listar&pagina=$pagina&por_pagina=$por_pagina";
         if ($tipo) $endpoint .= "&tipo=$tipo";
         if ($busqueda) $endpoint .= '&busqueda=' . urlencode($busqueda);
-        $id_categoria_evento = $_GET['id_categoria_evento'] ?? '';
-        if ($id_categoria_evento) $endpoint .= "&id_categoria_evento=$id_categoria_evento";
+        $categoria = $_GET['categoria'] ?? '';
+        if ($categoria) $endpoint .= "&categoria=$categoria";
         $endpoint .= '&incluir_no_publicados=1';
         echo json_encode(apiCallConSesion($endpoint));
-        break;
-
-    case 'listar_categorias':
-        echo json_encode(apiCallConSesion('modulo=categorias_eventos&action=listar'));
         break;
 
     case 'ver':
@@ -37,7 +33,7 @@ switch ($action) {
 
     case 'crear':
         $data = [];
-        foreach (['titulo', 'descripcion', 'fecha_inicio', 'fecha_fin', 'tipo', 'id_lugar', 'id_categoria_evento', 'publicado'] as $campo) {
+        foreach (['titulo', 'descripcion', 'fecha_inicio', 'fecha_fin', 'tipo', 'lugar', 'categoria', 'publicado'] as $campo) {
             if (isset($input[$campo])) $data[$campo] = $input[$campo];
         }
         echo json_encode(apiCallConSesion('modulo=eventos&action=crear', 'POST', $data));
@@ -46,7 +42,7 @@ switch ($action) {
     case 'editar':
         $id = $input['id'] ?? '';
         $data = [];
-        foreach (['titulo', 'descripcion', 'fecha_inicio', 'fecha_fin', 'tipo', 'id_lugar', 'id_categoria_evento', 'publicado'] as $campo) {
+        foreach (['titulo', 'descripcion', 'fecha_inicio', 'fecha_fin', 'tipo', 'lugar', 'categoria', 'publicado'] as $campo) {
             if (isset($input[$campo])) $data[$campo] = $input[$campo];
         }
         echo json_encode(apiCallConSesion("modulo=eventos&action=editar&id=$id", 'PUT', $data));

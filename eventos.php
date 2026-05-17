@@ -59,11 +59,11 @@ require_once 'includes/sidebar.php';
             <div class="form-row">
                 <div class="form-group">
                     <label>Fecha inicio *</label>
-                    <input type="date" class="form-control" id="evento-fecha-inicio">
+                    <input type="datetime-local" class="form-control" id="evento-fecha-inicio" step="1">
                 </div>
                 <div class="form-group">
                     <label>Fecha fin</label>
-                    <input type="date" class="form-control" id="evento-fecha-fin">
+                    <input type="datetime-local" class="form-control" id="evento-fecha-fin" step="1">
                 </div>
             </div>
             <div class="form-row">
@@ -76,16 +76,12 @@ require_once 'includes/sidebar.php';
                 </div>
                 <div class="form-group">
                     <label>Lugar</label>
-                    <select class="form-control" id="evento-lugar">
-                        <option value="">Sin lugar</option>
-                    </select>
+                    <input type="text" class="form-control" id="evento-lugar" placeholder="Ej: Plaza principal">
                 </div>
             </div>
             <div class="form-group">
                 <label>Categoria</label>
-                <select class="form-control" id="evento-categoria">
-                    <option value="">Sin categoria</option>
-                </select>
+                <input type="text" class="form-control" id="evento-categoria" placeholder="Ej: Cultural, Deportivo">
             </div>
             <div class="form-group" style="display:flex;align-items:center;gap:8px;">
                 <input type="checkbox" id="evento-publicado" value="1" style="width:18px;height:18px;accent-color:var(--primary);cursor:pointer;">
@@ -162,26 +158,6 @@ async function cargarEventos() {
     renderPagination('paginacion-eventos', paginaActual, Math.ceil(total / 10), 'cambiarPaginaEventos');
 }
 
-async function cargarCategoriasEventosDropdown() {
-    var result = await apiCall('inputs/inputs-eventos.php?action=listar_categorias');
-    var select = document.getElementById('evento-categoria');
-    select.innerHTML = '<option value="">Sin categoria</option>';
-    var categorias = result?.data ?? [];
-    categorias.forEach(function(c) {
-        select.innerHTML += '<option value="' + c.id + '">' + escapeHtml(c.nombre) + '</option>';
-    });
-}
-
-async function cargarLugaresDropdown() {
-    var result = await apiCall('inputs/inputs-lugares.php?action=listar&por_pagina=100');
-    var select = document.getElementById('evento-lugar');
-    select.innerHTML = '<option value="">Sin lugar</option>';
-    var lugares = result?.data?.lugares ?? [];
-    lugares.forEach(function(l) {
-        select.innerHTML += '<option value="' + l.id + '">' + escapeHtml(l.nombre) + '</option>';
-    });
-}
-
 function abrirCrear() {
     document.getElementById('evento-id').value = '';
     document.getElementById('evento-titulo').value = '';
@@ -196,8 +172,6 @@ function abrirCrear() {
     document.getElementById('fotos-preview').innerHTML = '';
     document.getElementById('fotos-count').textContent = '0 / 4 fotos seleccionadas';
     document.getElementById('modal-evento-titulo').textContent = 'Crear evento';
-    cargarLugaresDropdown();
-    cargarCategoriasEventosDropdown();
     openModal('modal-evento');
 }
 
@@ -289,10 +263,8 @@ async function editarEvento(id) {
         document.getElementById('fotos-preview').innerHTML = '';
         document.getElementById('fotos-count').textContent = '0 / 4 fotos seleccionadas';
         document.getElementById('modal-evento-titulo').textContent = 'Editar evento';
-        await cargarLugaresDropdown();
-        await cargarCategoriasEventosDropdown();
-        document.getElementById('evento-lugar').value = e.id_lugar || '';
-        document.getElementById('evento-categoria').value = e.id_categoria_evento || '';
+        document.getElementById('evento-lugar').value = e.lugar || '';
+        document.getElementById('evento-categoria').value = e.categoria || '';
         // Load existing photos
         await cargarFotosExistentes(e.id);
         openModal('modal-evento');
@@ -311,8 +283,8 @@ async function guardarEvento() {
         fecha_inicio: document.getElementById('evento-fecha-inicio').value,
         fecha_fin: document.getElementById('evento-fecha-fin').value,
         tipo: document.getElementById('evento-tipo').value,
-        id_lugar: document.getElementById('evento-lugar').value || null,
-        id_categoria_evento: document.getElementById('evento-categoria').value || null,
+        lugar: document.getElementById('evento-lugar').value || null,
+        categoria: document.getElementById('evento-categoria').value || null,
         publicado: document.getElementById('evento-publicado').checked ? 1 : 0
     };
 
